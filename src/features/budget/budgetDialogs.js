@@ -30,17 +30,19 @@ export function openItemDialog({ id } = {}) {
     ${field('date', 'Ngày dự kiến', `<input id="f-date" name="date" type="date" class="input" value="${esc(it.date)}">`)}</div>
     ${field('note', 'Ghi chú', `<textarea id="f-note" name="note" class="input" rows="2">${esc(it.note)}</textarea>`)}
     <footer class="sheet__foot"><button class="btn" type="submit">Lưu thay đổi</button><button class="btn btn--quiet" type="button" data-close>Hủy</button></footer></form>`;
-  openSheet(html, { label: 'Sửa khoản', onMount(dlg, signal) {
-    const form = dlg.querySelector('form');
-    bindDropdowns(form, signal);
-    form.addEventListener('submit', e => {
-      e.preventDefault();
-      const input = Object.fromEntries(new FormData(form));
-      const r = commit(dd => saveItem(dd, input, id));
-      if (!r.ok) return showErrors(form, r.errors);
-      closeSheet(); toast('Đã lưu thay đổi.');
-    }, { signal });
-  } });
+  openSheet(html, {
+    label: 'Sửa khoản', onMount(dlg, signal) {
+      const form = dlg.querySelector('form');
+      bindDropdowns(form, signal);
+      form.addEventListener('submit', e => {
+        e.preventDefault();
+        const input = Object.fromEntries(new FormData(form));
+        const r = commit(dd => saveItem(dd, input, id));
+        if (!r.ok) return showErrors(form, r.errors);
+        closeSheet(); toast('Đã lưu thay đổi.');
+      }, { signal });
+    }
+  });
 }
 
 /** Thêm khoản mới — vào từ nút "Thêm khoản" ở trang Ngân sách. */
@@ -55,17 +57,19 @@ export function openNewItemDialog() {
     ${field('date', 'Ngày dự kiến', `<input id="f-date" name="date" type="date" class="input">`)}</div>
     ${field('note', 'Ghi chú', `<textarea id="f-note" name="note" class="input" rows="2"></textarea>`)}
     <footer class="sheet__foot"><button class="btn" type="submit">Thêm khoản</button><button class="btn btn--quiet" type="button" data-close>Hủy</button></footer></form>`;
-  openSheet(html, { label: 'Thêm khoản', onMount(dlg, signal) {
-    const form = dlg.querySelector('form');
-    bindDropdowns(form, signal);
-    form.addEventListener('submit', e => {
-      e.preventDefault();
-      const input = Object.fromEntries(new FormData(form));
-      const r = commit(dd => saveItem(dd, input));
-      if (!r.ok) return showErrors(form, r.errors);
-      closeSheet(); toast(`Đã thêm khoản “${input.name.trim()}”.`);
-    }, { signal });
-  } });
+  openSheet(html, {
+    label: 'Thêm khoản', onMount(dlg, signal) {
+      const form = dlg.querySelector('form');
+      bindDropdowns(form, signal);
+      form.addEventListener('submit', e => {
+        e.preventDefault();
+        const input = Object.fromEntries(new FormData(form));
+        const r = commit(dd => saveItem(dd, input));
+        if (!r.ok) return showErrors(form, r.errors);
+        closeSheet(); toast(`Đã thêm khoản “${input.name.trim()}”.`);
+      }, { signal });
+    }
+  });
 }
 
 /** Thêm/sửa ghi chép. Khi sửa, khoản cố định — hiện dạng nhãn, không cho chuyển khoản. */
@@ -91,24 +95,26 @@ export function openRecordDialog({ itemId = '', id = '' } = {}) {
     <div class="field" data-field="dueDate"${v.deferred ? '' : ' hidden'}><label class="field__l" for="f-dueDate">Ngày trả dự kiến</label><input id="f-dueDate" name="dueDate" type="date" class="input" value="${esc(v.dueDate ?? '')}"><p class="field__err" data-err="dueDate" role="alert"></p></div>
     ${field('note', 'Ghi chú', `<input id="f-note" name="note" class="input" maxlength="200" autocomplete="off" placeholder="ví dụ: đợt 1, đặt cọc" value="${esc(v.note ?? '')}">`)}
     <footer class="sheet__foot"><button class="btn" type="submit">${id ? 'Lưu thay đổi' : 'Ghi chép'}</button><button class="btn btn--quiet" type="button" data-close>Hủy</button></footer></form>`;
-  openSheet(html, { label: id ? 'Sửa ghi chép' : 'Thêm ghi chép', onMount(dlg, signal) {
-    const form = dlg.querySelector('form');
-    bindDropdowns(form, signal, (name, val) => {
-      if (name !== 'itemId') return;
-      const it = d.budget.items.find(x => x.id === val);
-      setDropdown(form, 'type', it?.type ?? 'chi');
-    });
-    form.querySelector('[data-def]').addEventListener('change', e => {
-      const box = form.querySelector('[data-field="dueDate"]');
-      box.hidden = !e.target.checked; if (e.target.checked) box.querySelector('input').focus();
-    }, { signal });
-    form.addEventListener('submit', e => {
-      e.preventDefault();
-      const input = Object.fromEntries(new FormData(form));
-      const r = id ? commit(dd => saveRecord(dd, input, id)) : commit(dd => addRecord(dd, input));
-      if (!r.ok) return showErrors(form, r.errors);
-      closeSheet();
-      toast(id ? 'Đã lưu ghi chép.' : `Đã ghi chép ${formatVND(Number(input.amount))} cho “${r.item.name}”.`);
-    }, { signal });
-  } });
+  openSheet(html, {
+    label: id ? 'Sửa ghi chép' : 'Thêm ghi chép', onMount(dlg, signal) {
+      const form = dlg.querySelector('form');
+      bindDropdowns(form, signal, (name, val) => {
+        if (name !== 'itemId') return;
+        const it = d.budget.items.find(x => x.id === val);
+        setDropdown(form, 'type', it?.type ?? 'chi');
+      });
+      form.querySelector('[data-def]').addEventListener('change', e => {
+        const box = form.querySelector('[data-field="dueDate"]');
+        box.hidden = !e.target.checked; if (e.target.checked) box.querySelector('input').focus();
+      }, { signal });
+      form.addEventListener('submit', e => {
+        e.preventDefault();
+        const input = Object.fromEntries(new FormData(form));
+        const r = id ? commit(dd => saveRecord(dd, input, id)) : commit(dd => addRecord(dd, input));
+        if (!r.ok) return showErrors(form, r.errors);
+        closeSheet();
+        toast(id ? 'Đã lưu ghi chép.' : `Đã ghi chép ${formatVND(Number(input.amount))} cho “${r.item.name}”.`);
+      }, { signal });
+    }
+  });
 }
