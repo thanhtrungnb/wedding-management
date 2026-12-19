@@ -38,7 +38,7 @@ function renderStats(el, b) {
 
 const leapCell = v => v === 0 ? '<span class="bleap">0 ₫</span>'
   : v > 0 ? `<span class="bleap t-red">+${esc(formatVNDShort(v))}</span>`
-  : `<span class="bleap t-green">−${esc(formatVNDShort(-v))}</span>`;
+    : `<span class="bleap t-green">−${esc(formatVNDShort(-v))}</span>`;
 
 const byDate = (a, b) => (a.date || '9999-12-31').localeCompare(b.date || '9999-12-31');
 const hid = catId => collapsed.has(catId) ? ' hidden' : '';
